@@ -29,6 +29,31 @@
             </form>
         </div>
 
+        <div class="container-sm mt-3">
+            <form action="/searchByCategory">
+                <div class="input-group">
+                    <select name="category" class="form-select">
+                        <% for( c of categories ) { %>
+                        <option value="<%= c.category %>"><%= c.category %></option>
+                        <% } %>
+                    </select>
+                    <button class="btn btn-primary">Search by Category</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="container-sm mt-3">
+            <form action="/searchByLikes">
+                <div class="input-group">
+                    <span class="input-group-text">Likes from</span>
+                    <input class="form-control"  name="minLikes" min="0" value="0">
+                    <span class="input-group-text">to</span>
+                    <input class="form-control"  name="maxLikes" min="0" value="100">
+                    <button class="btn btn-primary">Search by Likes</button>
+                </div>
+            </form>
+        </div>
+
 
         <%- include('partials/footer.ejs') %>
     </body>

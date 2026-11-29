@@ -28,16 +28,22 @@ const conn = mysql.createPool({
 
 //routes
 app.get('/', async (req, res) => {
-    let sql = `SELECT authorId, firstName, lastName
+    let authorSql = `SELECT authorId, firstName, lastName
                 FROM q_authors
                 ORDER BY lastName`;
-    const [rows] = await conn.query(sql);
-   res.render('index', {'authors':rows})
+    const [rows] = await conn.query(authorSql);
+
+    let categorySql = `SELECT DISTINCT category
+                        FROM q_quotes
+                        ORDER BY category`;
+    const [categories] = await conn.query(categorySql);
+
+    res.render('index', {'authors':rows, 'categories':categories})
 });
 
 app.get("/dbTest", async(req, res) => {
    try {
-        const [rows] = await pool.query("SELECT CURDATE()");
+        const [rows] = await conn.query("SELECT CURDATE()");
         res.send(rows);
     } catch (err) {
         console.error("Database error:", err);
@@ -69,6 +75,29 @@ app.get("/searchByAuthor", async (req, res) => {
     let sqlParams = [`${authorId}`];
     const [rows] = await conn.query(sql, sqlParams);
     
+    res.render('results', {'quotes':rows});
+});
+
+app.get("/searchByCategory", async (req, res) => {
+    let category = req.query.category;
+    let sql = `SELECT authorId, firstName, lastName, quote
+                FROM q_quotes
+                NATURAL JOIN q_authors
+                WHERE category = ?`;
+    const [rows] = await conn.query(sql, [category]);
+    res.render('results', {'quotes':rows});
+});
+
+app.get("/searchByLikes", async (req, res) => {
+    // blank boxes mean "no limit" on that end of the range
+    let minLikes = req.query.minLikes;
+    let maxLikes = req.query.maxLikes;
+    let sql = `SELECT authorId, firstName, lastName, quote
+                FROM q_quotes
+                NATURAL JOIN q_authors
+                WHERE likes BETWEEN ? AND ?
+                ORDER BY likes DESC`;
+    const [rows] = await conn.query(sql, [minLikes, maxLikes]);
     res.render('results', {'quotes':rows});
 });
 
