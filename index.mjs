@@ -22,7 +22,8 @@ const conn = mysql.createPool({
     waitForConnections: true,
     connectTimeout: 10000,
     ssl: {
-        ca: fs.readFileSync(new URL('../ca-certificate.crt', import.meta.url))
+        // ca: fs.readFileSync(new URL('ca-certificate.crt', import.meta.url))
+        ca: process.env.DB_CERT
     }
 });
 
