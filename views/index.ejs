@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<%- include('partials/head.ejs') %>
+
+    <body>
+        <div class="container-sm">
+            <h1> Quote Finder </h1>
+            <form action="/searchByKeyword">
+                <div class="input-group mb-3">
+                    <span for="keyword" class="input-group-text">Keyword:</span>
+                    <input class="form-control" type="text" name="keyword">
+                    <button class="btn btn-primary">Search by Keyword</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="container-sm">
+            <form action="/searchByAuthor">
+                <div class="input-group">
+                    <select name="authorId" class="form-select">
+                        <% for( author of authors ) { %>
+                        <option value="<%= author.authorId %>">
+                            <%= author.firstName %> <%= author.lastName %>
+                        </option>
+                        <% } %>
+                    </select>
+                    <button class="btn btn-primary">Search by Author</button>
+                </div>
+            </form>
+        </div>
+
+
+        <%- include('partials/footer.ejs') %>
+    </body>
+
+</html>
