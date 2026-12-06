@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<%- include('partials/head.ejs') %>
+
+    <body>
+        <%- include("partials/nav.ejs") %>
+
+            <!-- welcome -->
+            <div class="container my-5">
+                <div class="mx-auto p-4 p-md-5 border rounded-4 shadow-sm text-center" style="max-width: 42rem;">
+                    <h2 class="display-6 fw-bold mb-3">Update/Delete Authors</h2>
+                    <!-- <p class="lead text-body-secondary mb-4">Find quotes from notable people.</p> -->
+
+                     <% for (i=0; i < authors.length; i++) { %>
+                        <a href="/author/edit?authorId=<%=authors[i].authorId%>">UPDATE</a>
+
+                        <a href="/author/delete?authorId=<%=authors[i].authorId%>">DELETE</a>
+
+                        <%=authors[i].firstName%>
+                        <%=authors[i].lastName%> <br>
+
+                    <% } %>
+
+                </div>
+            </div>
+
+
+
+
+            <%- include('partials/footer.ejs') %>
+    </body>
+
+</html>

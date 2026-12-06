@@ -8,58 +8,26 @@
             <!-- welcome -->
             <div class="container my-5">
                 <div class="mx-auto p-4 p-md-5 border rounded-4 shadow-sm text-center" style="max-width: 42rem;">
-                    <h1 class="display-5 fw-bold mb-3">Welcome to Quote Finder</h1>
-                    <p class="lead text-body-secondary mb-4">Find quotes from notable people.</p>
-                    <hr class="my-4">
-                    <div class="container-sm">
-                        <form action="/searchByKeyword">
-                            <div class="input-group mb-3">
-                                <span for="keyword" class="input-group-text">Keyword:</span>
-                                <input class="form-control" type="text" name="keyword">
-                                <button class="btn btn-primary">Search by Keyword</button>
-                            </div>
+                    <h2 class="display-5 mb-3">Famous Quotes - Admin </h2>
+                    <!-- <p class="lead text-body-secondary mb-4">Find quotes from notable people.</p> -->
+
+
+                    <div class="d-flex justify-content-evenly">
+                        <form action="/author/new">
+                            <button class="btn btn-primary btn-lg">Add Authors</button>
+                        </form>
+                        <form action="/quote/new">
+                            <button class="btn btn-primary btn-lg">Add Quotes</button>
+                        </form>
+                        <form action="/authors">
+                            <button class="btn btn-primary btn-lg">List Authors</button>
+                        </form>
+                        <form action="/quotes">
+                            <button class="btn btn-primary btn-lg">List Quotes</button>
                         </form>
                     </div>
-                    <div class="container-sm">
-                        <form action="/searchByAuthor">
-                            <div class="input-group">
-                                <select name="authorId" class="form-select">
-                                    <% for( author of authors ) { %>
-                                        <option value="<%= author.authorId %>">
-                                            <%= author.firstName %>
-                                                <%= author.lastName %>
-                                        </option>
-                                        <% } %>
-                                </select>
-                                <button class="btn btn-primary">Search by Author</button>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="container-sm mt-3">
-                        <form action="/searchByCategory">
-                            <div class="input-group">
-                                <select name="category" class="form-select">
-                                    <% for( c of categories ) { %>
-                                        <option value="<%= c.category %>">
-                                            <%= c.category %>
-                                        </option>
-                                        <% } %>
-                                </select>
-                                <button class="btn btn-primary">Search by Category</button>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="container-sm mt-3">
-                        <form action="/searchByLikes">
-                            <div class="input-group">
-                                <span class="input-group-text">Likes from</span>
-                                <input class="form-control" name="minLikes" min="0" value="0">
-                                <span class="input-group-text">to</span>
-                                <input class="form-control" name="maxLikes" min="0" value="100">
-                                <button class="btn btn-primary">Search by Likes</button>
-                            </div>
-                        </form>
-                    </div>
+
+
                 </div>
             </div>
 

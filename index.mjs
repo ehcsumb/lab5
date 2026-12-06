@@ -28,18 +28,8 @@ const conn = mysql.createPool({
 });
 
 //routes
-app.get('/', async (req, res) => {
-    let authorSql = `SELECT authorId, firstName, lastName
-                FROM q_authors
-                ORDER BY lastName`;
-    const [rows] = await conn.query(authorSql);
-
-    let categorySql = `SELECT DISTINCT category
-                        FROM q_quotes
-                        ORDER BY category`;
-    const [categories] = await conn.query(categorySql);
-
-    res.render('index', {'authors':rows, 'categories':categories})
+app.get('/', (req, res) => {
+    res.render('index')
 });
 
 app.get("/dbTest", async(req, res) => {
@@ -50,57 +40,90 @@ app.get("/dbTest", async(req, res) => {
         console.error("Database error:", err);
         res.status(500).send("Database error");
     }
-});//dbTest
-
-app.get("/searchByKeyword", async (req, res) => {
-    let userKeyword = req.query.keyword;
-    console.log(userKeyword);
-    let sql = `SELECT authorId, firstName, lastName, quote
-                FROM q_quotes
-                NATURAL JOIN q_authors
-                WHERE quote LIKE ?`;
-    let sqlParams = [
-        `%${userKeyword}%`
-    ];
-    const [rows] = await conn.query(sql, sqlParams);
-    res.render('results', {'quotes':rows});
 });
 
-app.get("/searchByAuthor", async (req, res) => {
-    let authorId = req.query.authorId;
-    console.log(authorId);
-    let sql = `SELECT authorId, firstName, lastName, quote
-                FROM q_quotes
-                NATURAL JOIN q_authors
-                WHERE authorId = ?`;
-    let sqlParams = [`${authorId}`];
-    const [rows] = await conn.query(sql, sqlParams);
+app.get("/author/new", (req, res) => {
     
-    res.render('results', {'quotes':rows});
+    res.render('newAuthor');
 });
 
-app.get("/searchByCategory", async (req, res) => {
-    let category = req.query.category;
-    let sql = `SELECT authorId, firstName, lastName, quote
-                FROM q_quotes
-                NATURAL JOIN q_authors
-                WHERE category = ?`;
-    const [rows] = await conn.query(sql, [category]);
-    res.render('results', {'quotes':rows});
+app.post('/author/new', async (req, res) => {
+    let firstName = req.body.firstName;
+    let lastName = req.body.lastName;
+    let birthdate = req.body.birthDate;
+    let sex = req.body.sex;
+    let profession = req.body.profession;
+    let country = req.body.country;
+    let bio = req.body.bio;
+    console.log(req.body);
+    // build sql
+    let sql = `INSERT INTO q_authors
+                (firstName, lastName, dob, sex, profession, country, biography)
+                VALUES (?, ?, ?,?,?,?,?)`;
+    let params = [firstName, lastName, birthdate,sex,profession,country,bio];
+    const [rows] = await conn.query(sql,params);
+    // render
+    res.render('newAuthor', {'message':'Author added'});
+})
+
+app.get("/authors", async function (req, res) {
+    let sql = `SELECT *
+            FROM q_authors
+            ORDER BY lastName`;
+    const [rows] = await conn.query(sql);
+    res.render("authorList", { "authors": rows });
 });
 
-app.get("/searchByLikes", async (req, res) => {
-    // blank boxes mean "no limit" on that end of the range
-    let minLikes = req.query.minLikes;
-    let maxLikes = req.query.maxLikes;
-    let sql = `SELECT authorId, firstName, lastName, quote
-                FROM q_quotes
-                NATURAL JOIN q_authors
-                WHERE likes BETWEEN ? AND ?
-                ORDER BY likes DESC`;
-    const [rows] = await conn.query(sql, [minLikes, maxLikes]);
-    res.render('results', {'quotes':rows});
-});
+
+// app.get("/searchByKeyword", async (req, res) => {
+//     let userKeyword = req.query.keyword;
+//     console.log(userKeyword);
+//     let sql = `SELECT authorId, firstName, lastName, quote
+//                 FROM q_quotes
+//                 NATURAL JOIN q_authors
+//                 WHERE quote LIKE ?`;
+//     let sqlParams = [
+//         `%${userKeyword}%`
+//     ];
+//     const [rows] = await conn.query(sql, sqlParams);
+//     res.render('results', {'quotes':rows});
+// });
+
+// app.get("/searchByAuthor", async (req, res) => {
+//     let authorId = req.query.authorId;
+//     console.log(authorId);
+//     let sql = `SELECT authorId, firstName, lastName, quote
+//                 FROM q_quotes
+//                 NATURAL JOIN q_authors
+//                 WHERE authorId = ?`;
+//     let sqlParams = [`${authorId}`];
+//     const [rows] = await conn.query(sql, sqlParams);
+    
+//     res.render('results', {'quotes':rows});
+// });
+
+// app.get("/searchByCategory", async (req, res) => {
+//     let category = req.query.category;
+//     let sql = `SELECT authorId, firstName, lastName, quote
+//                 FROM q_quotes
+//                 NATURAL JOIN q_authors
+//                 WHERE category = ?`;
+//     const [rows] = await conn.query(sql, [category]);
+//     res.render('results', {'quotes':rows});
+// });
+
+// app.get("/searchByLikes", async (req, res) => {
+//     // blank boxes mean "no limit" on that end of the range
+//     let minLikes = req.query.minLikes;
+//     let maxLikes = req.query.maxLikes;
+//     let sql = `SELECT authorId, firstName, lastName, quote
+//                 FROM q_quotes
+//                 NATURAL JOIN q_authors
+//                 WHERE likes BETWEEN ? AND ?
+//                 ORDER BY likes DESC`;
+//     const [rows] = await conn.query(sql, [minLikes, maxLikes]);
+//     res.render('results', {'quotes':rows});
+// });
 
 // api
 
