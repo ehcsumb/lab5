@@ -44,26 +44,39 @@ app.get("/dbTest", async (req, res) => {
 
 app.get("/author/new", (req, res) => {
 
-    res.render('newAuthor');
+    res.render('newAuthor', {'action':'new'});
 });
 
 app.post('/author/new', async (req, res) => {
-    let firstName = req.body.firstName;
-    let lastName = req.body.lastName;
-    let birthdate = req.body.birthDate;
-    let sex = req.body.sex;
-    let profession = req.body.profession;
-    let country = req.body.country;
-    let bio = req.body.bio;
+
     console.log(req.body);
     // build sql
     let sql = `INSERT INTO q_authors
-                (firstName, lastName, dob, sex, profession, country, biography)
-                VALUES (?, ?, ?,?,?,?,?)`;
-    let params = [firstName, lastName, birthdate, sex, profession, country, bio];
+                (firstName, 
+                lastName, 
+                dob, 
+                dod,
+                sex, 
+                country, 
+                profession, 
+                biography,
+                portrait)
+                VALUES (?,?,?,?,?,?,?,?,?)`;
+    let params = [
+        req.body.firstName, 
+        req.body.lastName, 
+        req.body.birthDate, 
+        req.body.dod,
+        req.body.sex, 
+        req.body.country,
+        req.body.profession,
+        req.body.bio,
+        req.body.portrait
+    ];
+    console.log(params);
     const [rows] = await conn.query(sql, params);
     // render
-    res.render('newAuthor', { 'message': 'Author added' });
+    res.render('newAuthor', { 'message': 'Author added', 'action':'new' });
 })
 
 app.get("/authors", async function (req, res) {
@@ -77,13 +90,51 @@ app.get("/authors", async function (req, res) {
 app.get("/author/edit", async function (req, res) {
     let authorId = req.query.authorId;
     let sql = `SELECT *, 
-                DATE_FORMAT(dob, '%Y-%m-%d') dobISO
+                DATE_FORMAT(dob, '%Y-%m-%d') dobISO,
+                DATE_FORMAT(dod, '%Y-%m-%d') dodISO
                 FROM q_authors
                 WHERE authorId =  ${authorId}`;
     const [rows] = await conn.query(sql);
-    res.render("editAuthor", { "authorInfo": rows });
+    res.render("editAuthor", { "authorInfo": rows, "action":"edit" });
 });
 
+app.post("/author/edit", async function (req, res) {
+    let sql = `UPDATE q_authors
+            SET firstName = ?,
+                lastName = ?,
+                dob = ?,
+                dod = ?,
+                sex = ?,
+                country = ?,
+                profession = ?,
+                biography = ?,
+                portrait = ?
+            WHERE authorId =  ?`;
+
+
+    let params = [
+        req.body.firstName,
+        req.body.lastName, 
+        req.body.birthDate,
+        req.body.dod,
+        req.body.sex, 
+        req.body.country,
+        req.body.profession,
+        req.body.bio,
+        req.body.portrait,
+        req.body.authorId,
+    ];
+    const [rows] = await conn.query(sql, params);
+    res.redirect("/authors");
+});
+
+app.get("/author/delete", async (req,res) => {
+    let authorId = req.query.authorId;
+    let sql = `delete from q_authors where authorId = ?`;
+    const [rows] = await conn.query(sql, [authorId]);
+
+    res.redirect("/authors");
+})
 
 
 // app.get("/searchByKeyword", async (req, res) => {

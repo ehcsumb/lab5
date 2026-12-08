@@ -1,0 +1,81 @@
+<% 
+// this checks if there is any info in authorInfo
+// if there isn't, just use an empty boject
+const author = (typeof authorInfo !== 'undefined' && authorInfo[0]) || {}; 
+
+const form_action = action == 'edit' ? '/author/edit' : '/author/new' ;
+const form_btn_text = action == 'edit' ? 'Update Author' : 'Add Author' ;
+
+console.log(action);
+%>
+
+<form method="POST" action="<%= form_action %>" class="text-start">
+    <!-- shh its a secret to everyone -->
+    <input type="hidden" name="authorId" value="<%=author.authorId%>">
+
+    <div class="row g-2 mb-3 align-items-center">
+        <div class="col-md form-floating">
+            <input type="text" class="form-control" id="firstName"
+            name="firstName" placeholder="First Name"
+            value="<%= author.firstName %>">
+            <label for="firstName">First Name</label>
+        </div>
+        <div class="col-md form-floating">
+            <input type="text" class="form-control" id="lastName"
+            name="lastName" placeholder="Last Name"
+            value="<%= author.lastName %>">
+            <label for="lastName">Last Name</label>
+        </div>
+        <div class="col-md-auto" role="radiogroup" aria-label="Gender">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="sex" id="sexM" value="M"
+                <%= author.sex == 'M' ? 'checked' : '' %>>
+                <label class="form-check-label" for="sexM">Male</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="sex" id="sexF" value="F"
+                <%= author.sex == 'F' ? 'checked' : '' %>>
+                <label class="form-check-label" for="sexF">Female</label>
+            </div>
+        </div>
+    </div>
+    <div class="row g-2 mb-3">
+        <div class="col-md form-floating">
+            <input type="date" class="form-control" id="birthDate" name="birthDate" placeholder="10/13/1966"
+            value="<%= author.dobISO %>">
+            <label for="birthDate">Date of Birth</label>
+        </div>
+        <div class="col-md form-floating">
+            <input type="date" class="form-control" id="dod" name="dod" placeholder="10/13/1966"
+            value="<%= author.dodISO %>">
+            <label for="birthDate">Date of Death</label>
+        </div>
+    </div>
+    <div class="row g-2 mb-3">
+        <div class="col-md form-floating">
+            <input type="text" class="form-control" id="country" name="country" placeholder="Country"
+            value="<%= author.country %>">
+            <label for="country">Country</label>
+        </div>
+        <div class="col-md form-floating">
+            <input type="text" class="form-control" id="profession" name="profession" placeholder="Profession"
+            value="<%= author.profession %>">
+            <label for="profession">Profession</label>
+        </div>
+    </div>
+    <div class="form-floating mb-3">
+        <textarea class="form-control" id="bio" name="bio" placeholder="Biography" style="height: 8rem;"><%= author.biography %></textarea>
+        <label for="bio">Biography</label>
+    </div>
+    <div class="form-floating mb-4">
+        <input type="text" class="form-control" id="portrait" name="portrait" placeholder="https://example.com/photo.jpg"
+        value="<%= author.portrait %>">
+        <label for="portrait">Portrait URL</label>
+    </div>
+    <div class="text-center">
+        <button class="btn btn-primary btn-lg">
+            <%= form_btn_text %>
+        </button>
+    </div>
+</form>
+
