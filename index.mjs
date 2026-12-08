@@ -9,7 +9,7 @@ app.set('view engine', 'ejs');
 app.use(express.static('public'));
 
 //for Express to get values using POST method
-app.use(express.urlencoded({extended:true}));
+app.use(express.urlencoded({ extended: true }));
 
 //setting up database connection pool
 const conn = mysql.createPool({
@@ -32,8 +32,8 @@ app.get('/', (req, res) => {
     res.render('index')
 });
 
-app.get("/dbTest", async(req, res) => {
-   try {
+app.get("/dbTest", async (req, res) => {
+    try {
         const [rows] = await conn.query("SELECT CURDATE()");
         res.send(rows);
     } catch (err) {
@@ -43,7 +43,7 @@ app.get("/dbTest", async(req, res) => {
 });
 
 app.get("/author/new", (req, res) => {
-    
+
     res.render('newAuthor');
 });
 
@@ -60,10 +60,10 @@ app.post('/author/new', async (req, res) => {
     let sql = `INSERT INTO q_authors
                 (firstName, lastName, dob, sex, profession, country, biography)
                 VALUES (?, ?, ?,?,?,?,?)`;
-    let params = [firstName, lastName, birthdate,sex,profession,country,bio];
-    const [rows] = await conn.query(sql,params);
+    let params = [firstName, lastName, birthdate, sex, profession, country, bio];
+    const [rows] = await conn.query(sql, params);
     // render
-    res.render('newAuthor', {'message':'Author added'});
+    res.render('newAuthor', { 'message': 'Author added' });
 })
 
 app.get("/authors", async function (req, res) {
@@ -73,6 +73,17 @@ app.get("/authors", async function (req, res) {
     const [rows] = await conn.query(sql);
     res.render("authorList", { "authors": rows });
 });
+
+app.get("/author/edit", async function (req, res) {
+    let authorId = req.query.authorId;
+    let sql = `SELECT *, 
+                DATE_FORMAT(dob, '%Y-%m-%d') dobISO
+                FROM q_authors
+                WHERE authorId =  ${authorId}`;
+    const [rows] = await conn.query(sql);
+    res.render("editAuthor", { "authorInfo": rows });
+});
+
 
 
 // app.get("/searchByKeyword", async (req, res) => {
@@ -98,7 +109,7 @@ app.get("/authors", async function (req, res) {
 //                 WHERE authorId = ?`;
 //     let sqlParams = [`${authorId}`];
 //     const [rows] = await conn.query(sql, sqlParams);
-    
+
 //     res.render('results', {'quotes':rows});
 // });
 
@@ -134,7 +145,7 @@ app.get('/api/author/:id', async (req, res) => {
     res.send(rows);
 })
 
-app.listen(3000, ()=>{
+app.listen(3000, () => {
     console.log("Express server running")
 })
 
