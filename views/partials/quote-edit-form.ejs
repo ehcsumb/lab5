@@ -1,0 +1,53 @@
+<% 
+// this checks if there is any info in quoteInfo
+// if there isn't, just use an empty object
+const quote = (typeof quoteInfo !== 'undefined' && quoteInfo[0]) || {}; 
+
+const form_action = action == 'edit' ? '/quote/edit' : '/quote/new' ;
+const form_btn_text = action == 'edit' ? 'Update Quote' : 'Add Quote' ;
+%>
+
+<form method="POST" action="<%= form_action %>" class="text-start">
+    <!-- tells the server which quote to update -->
+    <input type="hidden" name="quoteId" value="<%= quote.quoteId %>">
+
+    <div class="form-floating mb-3">
+        <textarea class="form-control" id="quote" name="quote" placeholder="Quote" style="height: 8rem;" required><%= quote.quote %></textarea>
+        <label for="quote">Quote</label>
+    </div>
+
+    <div class="form-floating mb-3">
+        <select class="form-select" id="authorId" name="authorId" required>
+            <option value="">Select an author</option>
+            <% for (i=0; i < authors.length; i++) { %>
+                <option value="<%= authors[i].authorId %>"
+                <%= authors[i].authorId == quote.authorId ? 'selected' : '' %>>
+                    <%= authors[i].lastName %>, <%= authors[i].firstName %>
+                </option>
+            <% } %>
+        </select>
+        <label for="authorId">Author</label>
+    </div>
+
+    <div class="row g-2 mb-4">
+        <div class="col-md form-floating">
+            <input type="text" class="form-control" id="category" name="category" placeholder="Category" required
+            value="<%= quote.category %>">
+            <label for="category">Category</label>
+        </div>
+        <% if (action == 'edit') { %>
+            <!-- new quotes start with 0 likes, so this only shows when editing -->
+            <div class="col-md form-floating">
+                <input type="number" class="form-control" id="likes" name="likes" placeholder="Likes"
+                value="<%= quote.likes %>">
+                <label for="likes">Likes</label>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="text-center">
+        <button class="btn btn-primary btn-lg">
+            <%= form_btn_text %>
+        </button>
+    </div>
+</form>

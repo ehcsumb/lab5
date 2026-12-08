@@ -136,6 +136,92 @@ app.get("/author/delete", async (req,res) => {
     res.redirect("/authors");
 })
 
+app.get("/quote/new", async function (req, res) {
+    // list of authors for the author dropdown
+    let authorSql = `SELECT authorId, firstName, lastName
+                FROM q_authors
+                ORDER BY lastName`;
+    const [authorRows] = await conn.query(authorSql);
+
+    res.render("newQuote", { "authors": authorRows, "action": "new" });
+});
+
+app.post("/quote/new", async function (req, res) {
+    // new quotes start with 0 likes
+    let sql = `INSERT INTO q_quotes
+                (quote,
+                authorId,
+                category,
+                likes)
+                VALUES (?,?,?,0)`;
+    let params = [
+        req.body.quote,
+        req.body.authorId,
+        req.body.category
+    ];
+    const [rows] = await conn.query(sql, params);
+
+    // the form is shown again, so it needs the author list again
+    let authorSql = `SELECT authorId, firstName, lastName
+                FROM q_authors
+                ORDER BY lastName`;
+    const [authorRows] = await conn.query(authorSql);
+
+    res.render("newQuote", { "message": "Quote added", "authors": authorRows, "action": "new" });
+});
+
+app.get("/quotes", async function (req, res) {
+    let sql = `SELECT quoteId, quote, firstName, lastName
+            FROM q_quotes
+            NATURAL JOIN q_authors
+            ORDER BY quoteId`;
+    const [rows] = await conn.query(sql);
+    res.render("quoteList", { "quotes": rows });
+});
+
+app.get("/quote/edit", async function (req, res) {
+    let quoteId = req.query.quoteId;
+    let sql = `SELECT *
+                FROM q_quotes
+                WHERE quoteId = ?`;
+    const [rows] = await conn.query(sql, [quoteId]);
+
+    // list of authors for the author dropdown
+    let authorSql = `SELECT authorId, firstName, lastName
+                FROM q_authors
+                ORDER BY lastName`;
+    const [authorRows] = await conn.query(authorSql);
+
+    res.render("editQuote", { "quoteInfo": rows, "authors": authorRows, "action": "edit" });
+});
+
+app.post("/quote/edit", async function (req, res) {
+    let sql = `UPDATE q_quotes
+            SET quote = ?,
+                authorId = ?,
+                category = ?,
+                likes = ?
+            WHERE quoteId = ?`;
+
+    let params = [
+        req.body.quote,
+        req.body.authorId,
+        req.body.category,
+        req.body.likes,
+        req.body.quoteId
+    ];
+    const [rows] = await conn.query(sql, params);
+    res.redirect("/quotes");
+});
+
+app.get("/quote/delete", async (req, res) => {
+    let quoteId = req.query.quoteId;
+    let sql = `delete from q_quotes where quoteId = ?`;
+    const [rows] = await conn.query(sql, [quoteId]);
+
+    res.redirect("/quotes");
+})
+
 
 // app.get("/searchByKeyword", async (req, res) => {
 //     let userKeyword = req.query.keyword;
